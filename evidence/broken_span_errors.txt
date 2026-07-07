@@ -1,0 +1,9 @@
+broken_span.swift:2:22: error: a function cannot return a ~Escapable result
+   |                      `- error: a function cannot return a ~Escapable result
+broken_span.swift:9:9: error: the 'get' accessor cannot return a ~Escapable result
+   |         `- error: the 'get' accessor cannot return a ~Escapable result
+broken_span.swift:9:9: error: the '_modify' accessor cannot return a ~Escapable result
+   |         `- error: the '_modify' accessor cannot return a ~Escapable result
+broken_span.swift:9:9: error: stored property 's' of 'Escapable'-conforming struct 'Holder' has non-Escapable type 'Span<Int>'
+   |        `- note: consider adding '~Escapable' to struct 'Holder'
+   |         `- error: stored property 's' of 'Escapable'-conforming struct 'Holder' has non-Escapable type 'Span<Int>'

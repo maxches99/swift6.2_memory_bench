@@ -1,0 +1,11 @@
+### Per-function heap allocation / stack promotion / ARC (optimized asm)
+# swiftc -O -S creation.swift ; swiftc -O -S escape_real.swift
+
+  _$s8creation4sinkyySiF heap=none               stack=none
+  _$s8creation11escapeArrayyySaySiGF heap=none               stack=none
+  _$s8creation15arrayLocalConstyyF heap=none               stack=none
+  _$s8creation11arrayEscapeyySiF heap=none               stack=swift_initStackObject
+  _$s8creation13inlineRuntimeyySiF heap=none               stack=none
+  _$s8creation17arrayLocalRuntimeyySiF heap=none               stack=none
+  _$s11escape_real17arrayTrulyEscapesyySiF heap=swift_allocObject  stack=none
+  _$s11escape_real13arrayReturnedySaySiGSiF heap=swift_allocObject  stack=none

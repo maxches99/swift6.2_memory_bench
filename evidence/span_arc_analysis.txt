@@ -1,0 +1,8 @@
+### 2.1 read-only pass: instructions + ARC + ObjC-bridge slow path (optimized asm)
+# swiftc -O -S span_arc.swift
+
+  function               instrs arc_calls  objc_bridge
+  _$s8span_arc8sumArrayySiSayAA3BoxCGF     68         1         True
+  _$s8span_arc7sumSpanySis0D0VyAA3BoxCGF     32         0        False
+  _$s8span_arc11sumArrayIntySiSaySiGF     14         0        False
+  _$s8span_arc10sumSpanIntySis0D0VySiGF     12         0        False

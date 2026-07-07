@@ -1,0 +1,906 @@
+sil_stage canonical
+
+import Builtin
+import Swift
+import SwiftShims
+
+public final class Box {
+  @_hasStorage public final var v: Int { get set }
+  public init(_ v: Int)
+  @objc deinit
+}
+
+@inline(never) public func sumArray(_ a: [Box]) -> Int
+
+@inline(never) public func sumSpan(_ s: Span<Box>) -> Int
+
+@inline(never) public func sumArrayInt(_ a: [Int]) -> Int
+
+@inline(never) public func sumSpanInt(_ s: Span<Int>) -> Int
+
+// main
+// Isolation: unspecified
+sil @main : $@convention(c) (Int32, UnsafeMutablePointer<Optional<UnsafeMutablePointer<Int8>>>) -> Int32 {
+[%1: noescape **]
+[global: ]
+bb0(%0 : $Int32, %1 : $UnsafeMutablePointer<Optional<UnsafeMutablePointer<Int8>>>):
+  %2 = integer_literal $Builtin.Int32, 0          // user: %3
+  %3 = struct $Int32 (%2)                         // user: %4
+  return %3                                       // id: %4
+} // end sil function 'main'
+
+// Box.v.getter
+// Isolation: unspecified
+sil [transparent] @$s8span_arc3BoxC1vSivg : $@convention(method) (@guaranteed Box) -> Int {
+[%0: noescape **, read c0.v**]
+[global: ]
+// %0 "self"                                      // users: %2, %1
+bb0(%0 : $Box):
+  debug_value %0, let, name "self", argno 1       // id: %1
+  %2 = ref_element_addr %0, #Box.v                // user: %3
+  %3 = begin_access [read] [dynamic] [no_nested_conflict] %2 // users: %4, %5
+  %4 = load %3                                    // user: %6
+  end_access %3                                   // id: %5
+  return %4                                       // id: %6
+} // end sil function '$s8span_arc3BoxC1vSivg'
+
+// Box.v.setter
+// Isolation: unspecified
+sil [transparent] @$s8span_arc3BoxC1vSivs : $@convention(method) (Int, @guaranteed Box) -> () {
+[%1: noescape **, write c0.v**]
+[global: ]
+// %0 "value"                                     // users: %6, %2
+// %1 "self"                                      // users: %4, %3
+bb0(%0 : $Int, %1 : $Box):
+  debug_value %0, let, name "value", argno 1      // id: %2
+  debug_value %1, let, name "self", argno 2       // id: %3
+  %4 = ref_element_addr %1, #Box.v                // user: %5
+  %5 = begin_access [modify] [dynamic] [no_nested_conflict] %4 // users: %6, %7
+  store %0 to %5                                  // id: %6
+  end_access %5                                   // id: %7
+  %8 = tuple ()                                   // user: %9
+  return %8                                       // id: %9
+} // end sil function '$s8span_arc3BoxC1vSivs'
+
+// Box.v.modify
+// Isolation: unspecified
+sil [transparent] @$s8span_arc3BoxC1vSivM : $@yield_once @convention(method) (@guaranteed Box) -> @yields @inout Int {
+[%0: noescape **, read c*.v**, write c*.v**, copy c*.v**, destroy c*.v**]
+[global: read,write,copy,destroy,allocate,deinit_barrier]
+// %0 "self"                                      // users: %2, %1
+bb0(%0 : $Box):
+  debug_value %0, let, name "self", argno 1       // id: %1
+  %2 = ref_element_addr %0, #Box.v                // user: %3
+  %3 = begin_access [modify] [dynamic] %2         // users: %5, %8, %4
+  yield %3, resume bb1, unwind bb2                // id: %4
+
+bb1:                                              // Preds: bb0
+  end_access %3                                   // id: %5
+  %6 = tuple ()                                   // user: %7
+  return %6                                       // id: %7
+
+bb2:                                              // Preds: bb0
+  end_access %3                                   // id: %8
+  unwind                                          // id: %9
+} // end sil function '$s8span_arc3BoxC1vSivM'
+
+// Box.__allocating_init(_:)
+// Isolation: unspecified
+sil [exact_self_class] @$s8span_arc3BoxCyACSicfC : $@convention(method) (Int, @thick Box.Type) -> @owned Box {
+[global: allocate]
+// %0 "v"                                         // users: %7, %3
+// %1 "$metatype"
+bb0(%0 : $Int, %1 : $@thick Box.Type):
+  %2 = alloc_ref $Box                             // users: %5, %4
+  debug_value %0, let, name "v", argno 1          // id: %3
+  debug_value %2, let, name "self", argno 2       // id: %4
+  %5 = end_init_let_ref %2                        // users: %8, %6
+  %6 = ref_element_addr %5, #Box.v                // user: %7
+  store %0 to %6                                  // id: %7
+  return %5                                       // id: %8
+} // end sil function '$s8span_arc3BoxCyACSicfC'
+
+// Box.init(_:)
+// Isolation: unspecified
+sil @$s8span_arc3BoxCyACSicfc : $@convention(method) (Int, @owned Box) -> @owned Box {
+[%1: escape => %r, escape c*.v** => %r.c*.v**, write c0.v**]
+[global: ]
+// %0 "v"                                         // users: %6, %2
+// %1 "self"                                      // users: %4, %3
+bb0(%0 : $Int, %1 : $Box):
+  debug_value %0, let, name "v", argno 1          // id: %2
+  debug_value %1, let, name "self", argno 2       // id: %3
+  %4 = end_init_let_ref %1                        // users: %5, %7
+  %5 = ref_element_addr %4, #Box.v                // user: %6
+  store %0 to %5                                  // id: %6
+  return %4                                       // id: %7
+} // end sil function '$s8span_arc3BoxCyACSicfc'
+
+// Box.deinit
+// Isolation: unspecified
+sil @$s8span_arc3BoxCfd : $@convention(method) (@guaranteed Box) -> @owned Builtin.NativeObject {
+[%0: escape => %r, escape c*.v** => %r.c*.v**]
+[global: ]
+// %0 "self"                                      // users: %2, %1
+bb0(%0 : $Box):
+  debug_value %0, let, name "self", argno 1       // id: %1
+  %2 = unchecked_ref_cast %0 to $Builtin.NativeObject // user: %3
+  return %2                                       // id: %3
+} // end sil function '$s8span_arc3BoxCfd'
+
+// Box.__deallocating_deinit
+// Isolation: nonisolated
+sil @$s8span_arc3BoxCfD : $@convention(method) (@owned Box) -> () {
+[%0: noescape **, read c*.v**, write c*.v**, copy c*.v**]
+[global: read,write,copy]
+// %0 "self"                                      // users: %3, %2, %1
+bb0(%0 : $Box):
+  debug_value %0, let, name "self", argno 1       // id: %1
+  debug_value %0, let, name "self", argno 1       // id: %2
+  dealloc_ref %0                                  // id: %3
+  %4 = tuple ()                                   // user: %5
+  return %4                                       // id: %5
+} // end sil function '$s8span_arc3BoxCfD'
+
+// sumArray(_:)
+// Isolation: unspecified
+sil [noinline] @$s8span_arc8sumArrayySiSayAA3BoxCGF : $@convention(thin) (@guaranteed Array<Box>) -> Int {
+[%0: read v**.c*.v**, write v**.c*.v**, copy v**.c*.v**, destroy v**.c*.v**]
+[global: read,write,copy,destroy,allocate,deinit_barrier]
+// %0 "a"                                         // users: %5, %1
+bb0(%0 : $Array<Box>):
+  debug_value %0, let, name "a", argno 1          // id: %1
+  %2 = integer_literal $Builtin.Int64, 0          // users: %45, %40, %75, %75, %34, %30, %44, %44, %4, %3
+  debug_value %2, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %3
+  debug_value %2, var, name "$x$generator", type $IndexingIterator<Array<Box>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %4
+  %5 = struct_extract %0, #Array._buffer          // users: %43, %6
+  %6 = struct_extract %5, #_ArrayBuffer._storage  // user: %7
+  %7 = struct_extract %6, #_BridgeStorage.rawValue // users: %73, %36, %21, %15, %8
+  %8 = classify_bridge_object %7                  // users: %10, %9
+  %9 = tuple_extract %8, 0                        // user: %11
+  %10 = tuple_extract %8, 1                       // user: %11
+  %11 = builtin "or_Int1"(%9, %10) : $Builtin.Int1 // user: %13
+  %12 = integer_literal $Builtin.Int1, 0          // user: %13
+  %13 = builtin "int_expect_Int1"(%11, %12) : $Builtin.Int1 // user: %14
+  cond_br %13, bb1, bb2                           // id: %14
+
+bb1:                                              // Preds: bb0
+  %15 = bridge_object_to_ref %7 to $AnyObject     // user: %16
+  %16 = struct $_CocoaArrayWrapper (%15)          // user: %18
+  // function_ref _CocoaArrayWrapper.endIndex.getter
+  %17 = function_ref @$ss18_CocoaArrayWrapperV8endIndexSivg : $@convention(method) (@guaranteed _CocoaArrayWrapper) -> Int // user: %18
+  %18 = apply %17(%16) : $@convention(method) (@guaranteed _CocoaArrayWrapper) -> Int // user: %19
+  %19 = struct_extract %18, #Int._value           // user: %20
+  br bb3(%19)                                     // id: %20
+
+bb2:                                              // Preds: bb0
+  %21 = bridge_object_to_ref %7 to $__ContiguousArrayStorageBase // user: %22
+  %22 = ref_element_addr [immutable] %21, #__ContiguousArrayStorageBase.countAndCapacity // user: %23
+  %23 = struct_element_addr %22, #_ArrayBody._storage // user: %24
+  %24 = struct_element_addr %23, #_SwiftArrayBodyStorage.count // user: %25
+  %25 = struct_element_addr %24, #Int._value      // user: %26
+  %26 = load %25                                  // user: %27
+  %27 = builtin "assumeNonNegative_Int64"(%26) : $Builtin.Int64 // user: %28
+  br bb3(%27)                                     // id: %28
+
+// %29                                            // users: %66, %30, %34, %95
+bb3(%29 : $Builtin.Int64):                        // Preds: bb2 bb1
+  %30 = builtin "cmp_eq_Int64"(%29, %2) : $Builtin.Int1 // user: %31
+  cond_br %30, bb6, bb4                           // id: %31
+
+bb4:                                              // Preds: bb3
+  %32 = integer_literal $Builtin.Int64, 1         // users: %81, %51
+  %33 = integer_literal $Builtin.Int1, -1         // users: %90, %81, %61, %51
+  %34 = builtin "cmp_sge_Int64"(%2, %29) : $Builtin.Int1 // user: %35
+  cond_fail %34, "loop induction variable overflowed" // id: %35
+  %36 = bridge_object_to_word %7 to $Builtin.Word // user: %37
+  %37 = builtin "zextOrBitCast_Word_Int64"(%36) : $Builtin.Int64 // user: %39
+  %38 = integer_literal $Builtin.Int64, -4611686018427387903 // user: %39
+  %39 = builtin "and_Int64"(%37, %38) : $Builtin.Int64 // user: %40
+  %40 = builtin "cmp_eq_Int64"(%39, %2) : $Builtin.Int1 // user: %41
+  cond_br %40, bb11, bb5                          // id: %41
+
+bb5:                                              // Preds: bb4
+  // function_ref specialized _ArrayBuffer._getElementSlowPath(_:)
+  %42 = function_ref @$ss12_ArrayBufferV19_getElementSlowPathyyXlSiFyXl_Ts5 : $@convention(method) (Int, @guaranteed _ArrayBuffer<AnyObject>) -> @owned AnyObject // user: %49
+  %43 = unchecked_bitwise_cast %5 to $_ArrayBuffer<AnyObject> // user: %49
+  br bb7(%2, %2)                                  // id: %44
+
+bb6:                                              // Preds: bb3
+  br bb10(%2)                                     // id: %45
+
+// %46                                            // user: %61
+// %47                                            // users: %51, %48
+bb7(%46 : $Builtin.Int64, %47 : $Builtin.Int64):  // Preds: bb8 bb5
+  %48 = struct $Int (%47)                         // user: %49
+  %49 = apply %42(%48, %43) : $@convention(method) (Int, @guaranteed _ArrayBuffer<AnyObject>) -> @owned AnyObject // users: %60, %50
+  %50 = unchecked_ref_cast %49 to $Box            // users: %54, %55
+  %51 = builtin "sadd_with_overflow_Int64"(%47, %32, %33) : $(Builtin.Int64, Builtin.Int1) // user: %52
+  %52 = tuple_extract %51, 0                      // users: %68, %66, %53
+  debug_value %52, var, name "$x$generator", type $IndexingIterator<Array<Box>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %53
+  debug_value %50, let, name "x"                  // id: %54
+  %55 = ref_element_addr %50, #Box.v              // user: %56
+  %56 = begin_access [read] [dynamic] [no_nested_conflict] %55 // users: %57, %59
+  %57 = struct_element_addr %56, #Int._value      // user: %58
+  %58 = load %57                                  // user: %61
+  end_access %56                                  // id: %59
+  strong_release %49                              // id: %60
+  %61 = builtin "sadd_with_overflow_Int64"(%46, %58, %33) : $(Builtin.Int64, Builtin.Int1) // users: %63, %62
+  %62 = tuple_extract %61, 0                      // users: %69, %68, %65
+  %63 = tuple_extract %61, 1                      // user: %64
+  cond_fail %63, "arithmetic overflow"            // id: %64
+  debug_value %62, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %65
+  %66 = builtin "cmp_eq_Int64"(%52, %29) : $Builtin.Int1 // user: %67
+  cond_br %66, bb9, bb8                           // id: %67
+
+bb8:                                              // Preds: bb7
+  br bb7(%62, %52)                                // id: %68
+
+bb9:                                              // Preds: bb7
+  br bb10(%62)                                    // id: %69
+
+// %70                                            // user: %71
+bb10(%70 : $Builtin.Int64):                       // Preds: bb13 bb9 bb6
+  %71 = struct $Int (%70)                         // user: %72
+  return %71                                      // id: %72
+
+bb11:                                             // Preds: bb4
+  %73 = unchecked_ref_cast %7 to $__ContiguousArrayStorageBase // user: %74
+  %74 = ref_tail_addr [immutable] %73, $Box       // user: %79
+  br bb12(%2, %2)                                 // id: %75
+
+// %76                                            // user: %90
+// %77                                            // users: %78, %81
+bb12(%76 : $Builtin.Int64, %77 : $Builtin.Int64): // Preds: bb14 bb11
+  %78 = builtin "truncOrBitCast_Int64_Word"(%77) : $Builtin.Word // user: %79
+  %79 = index_addr [stack_protection] %74, %78    // user: %80
+  %80 = load %79                                  // users: %84, %85
+  %81 = builtin "sadd_with_overflow_Int64"(%77, %32, %33) : $(Builtin.Int64, Builtin.Int1) // user: %82
+  %82 = tuple_extract %81, 0                      // users: %98, %95, %83
+  debug_value %82, var, name "$x$generator", type $IndexingIterator<Array<Box>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %83
+  debug_value %80, let, name "x"                  // id: %84
+  %85 = ref_element_addr %80, #Box.v              // user: %86
+  %86 = begin_access [read] [dynamic] [no_nested_conflict] %85 // users: %89, %87
+  %87 = struct_element_addr %86, #Int._value      // user: %88
+  %88 = load %87                                  // user: %90
+  end_access %86                                  // id: %89
+  %90 = builtin "sadd_with_overflow_Int64"(%76, %88, %33) : $(Builtin.Int64, Builtin.Int1) // users: %92, %91
+  %91 = tuple_extract %90, 0                      // users: %97, %98, %94
+  %92 = tuple_extract %90, 1                      // user: %93
+  cond_fail %92, "arithmetic overflow"            // id: %93
+  debug_value %91, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %94
+  %95 = builtin "cmp_eq_Int64"(%82, %29) : $Builtin.Int1 // user: %96
+  cond_br %95, bb13, bb14                         // id: %96
+
+bb13:                                             // Preds: bb12
+  br bb10(%91)                                    // id: %97
+
+bb14:                                             // Preds: bb12
+  br bb12(%91, %82)                               // id: %98
+} // end sil function '$s8span_arc8sumArrayySiSayAA3BoxCGF'
+
+// sumSpan(_:)
+// Isolation: unspecified
+sil [noinline] @$s8span_arc7sumSpanySis0D0VyAA3BoxCGF : $@convention(thin) (@guaranteed Span<Box>) -> Int {
+[%0: noescape **, read v**.c*.v**]
+[global: read,deinit_barrier]
+// %0 "s"                                         // users: %4, %17, %30, %1
+bb0(%0 : $Span<Box>):
+  debug_value %0, let, name "s", argno 1          // id: %1
+  %2 = integer_literal $Builtin.Int64, 0          // users: %22, %15, %11, %21, %21, %6, %8, %10, %3
+  debug_value %2, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %3
+  %4 = struct_extract %0, #Span._count            // user: %5
+  %5 = struct_extract %4, #Int._value             // users: %15, %11, %9, %42, %6
+  %6 = builtin "cmp_slt_Int64"(%5, %2) : $Builtin.Int1 // user: %7
+  cond_fail %6, "Range requires lowerBound <= upperBound" // id: %7
+  debug_value %2, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._elements:op_fragment:#Range.lowerBound:op_fragment:#Int._value // id: %8
+  debug_value %5, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._elements:op_fragment:#Range.upperBound:op_fragment:#Int._value // id: %9
+  debug_value %2, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %10
+  %11 = builtin "cmp_eq_Int64"(%5, %2) : $Builtin.Int1 // user: %12
+  cond_br %11, bb2, bb1                           // id: %12
+
+bb1:                                              // Preds: bb0
+  %13 = integer_literal $Builtin.Int1, -1         // users: %37, %25
+  %14 = integer_literal $Builtin.Int64, 1         // user: %25
+  %15 = builtin "cmp_sge_Int64"(%2, %5) : $Builtin.Int1 // user: %16
+  cond_fail %15, "loop induction variable overflowed" // id: %16
+  %17 = struct_extract %0, #Span._pointer         // user: %18
+  %18 = unchecked_enum_data %17, #Optional.some!enumelt // user: %19
+  %19 = struct_extract %18, #UnsafeRawPointer._rawValue // user: %20
+  %20 = pointer_to_address %19 to [strict] $*Box  // user: %29
+  br bb3(%2, %2)                                  // id: %21
+
+bb2:                                              // Preds: bb0
+  br bb6(%2)                                      // id: %22
+
+// %23                                            // user: %37
+// %24                                            // users: %25, %28
+bb3(%23 : $Builtin.Int64, %24 : $Builtin.Int64):  // Preds: bb4 bb1
+  %25 = builtin "sadd_with_overflow_Int64"(%24, %14, %13) : $(Builtin.Int64, Builtin.Int1) // user: %26
+  %26 = tuple_extract %25, 0                      // users: %44, %42, %27
+  debug_value %26, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %27
+  %28 = builtin "truncOrBitCast_Int64_Word"(%24) : $Builtin.Word // user: %29
+  %29 = index_addr %20, %28                       // user: %30
+  %30 = mark_dependence [nonescaping] %29 on %0   // user: %31
+  %31 = load %30                                  // user: %32
+  %32 = ref_element_addr %31, #Box.v              // user: %33
+  %33 = begin_access [read] [dynamic] [no_nested_conflict] %32 // users: %34, %36
+  %34 = struct_element_addr %33, #Int._value      // user: %35
+  %35 = load %34                                  // user: %37
+  end_access %33                                  // id: %36
+  %37 = builtin "sadd_with_overflow_Int64"(%23, %35, %13) : $(Builtin.Int64, Builtin.Int1) // users: %39, %38
+  %38 = tuple_extract %37, 0                      // users: %45, %44, %41
+  %39 = tuple_extract %37, 1                      // user: %40
+  cond_fail %39, "arithmetic overflow"            // id: %40
+  debug_value %38, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %41
+  %42 = builtin "cmp_eq_Int64"(%26, %5) : $Builtin.Int1 // user: %43
+  cond_br %42, bb5, bb4                           // id: %43
+
+bb4:                                              // Preds: bb3
+  br bb3(%38, %26)                                // id: %44
+
+bb5:                                              // Preds: bb3
+  br bb6(%38)                                     // id: %45
+
+// %46                                            // user: %47
+bb6(%46 : $Builtin.Int64):                        // Preds: bb5 bb2
+  %47 = struct $Int (%46)                         // user: %48
+  return %47                                      // id: %48
+} // end sil function '$s8span_arc7sumSpanySis0D0VyAA3BoxCGF'
+
+// sumArrayInt(_:)
+// Isolation: unspecified
+sil [noinline] @$s8span_arc11sumArrayIntySiSaySiGF : $@convention(thin) (@guaranteed Array<Int>) -> Int {
+[%0: noescape **, read s0.s0.s0.c*.i*.s0.v**]
+[global: ]
+// %0 "a"                                         // users: %5, %1
+bb0(%0 : $Array<Int>):
+  debug_value %0, let, name "a", argno 1          // id: %1
+  %2 = integer_literal $Builtin.Int64, 0          // users: %23, %19, %15, %22, %22, %4, %3
+  debug_value %2, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %3
+  debug_value %2, var, name "$x$generator", type $IndexingIterator<Array<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %4
+  %5 = struct_extract %0, #Array._buffer          // user: %6
+  %6 = struct_extract %5, #_ArrayBuffer._storage  // user: %7
+  %7 = struct_extract %6, #_BridgeStorage.rawValue // user: %8
+  %8 = unchecked_ref_cast %7 to $__ContiguousArrayStorageBase // users: %21, %9
+  %9 = ref_element_addr [immutable] %8, #__ContiguousArrayStorageBase.countAndCapacity // user: %10
+  %10 = struct_element_addr %9, #_ArrayBody._storage // user: %11
+  %11 = struct_element_addr %10, #_SwiftArrayBodyStorage.count // user: %12
+  %12 = struct_element_addr %11, #Int._value      // user: %13
+  %13 = load %12                                  // user: %14
+  %14 = builtin "assumeNonNegative_Int64"(%13) : $Builtin.Int64 // users: %38, %15, %19
+  %15 = builtin "cmp_eq_Int64"(%14, %2) : $Builtin.Int1 // user: %16
+  cond_br %15, bb2, bb1                           // id: %16
+
+bb1:                                              // Preds: bb0
+  %17 = integer_literal $Builtin.Int64, 1         // user: %30
+  %18 = integer_literal $Builtin.Int1, -1         // users: %33, %30
+  %19 = builtin "cmp_sge_Int64"(%2, %14) : $Builtin.Int1 // user: %20
+  cond_fail %19, "loop induction variable overflowed" // id: %20
+  %21 = ref_tail_addr [immutable] %8, $Int        // user: %27
+  br bb3(%2, %2)                                  // id: %22
+
+bb2:                                              // Preds: bb0
+  br bb6(%2)                                      // id: %23
+
+// %24                                            // user: %33
+// %25                                            // users: %26, %30
+bb3(%24 : $Builtin.Int64, %25 : $Builtin.Int64):  // Preds: bb4 bb1
+  %26 = builtin "truncOrBitCast_Int64_Word"(%25) : $Builtin.Word // user: %27
+  %27 = index_addr [stack_protection] %21, %26    // user: %28
+  %28 = struct_element_addr %27, #Int._value      // user: %29
+  %29 = load %28                                  // user: %33
+  %30 = builtin "sadd_with_overflow_Int64"(%25, %17, %18) : $(Builtin.Int64, Builtin.Int1) // user: %31
+  %31 = tuple_extract %30, 0                      // users: %40, %38, %32
+  debug_value %31, var, name "$x$generator", type $IndexingIterator<Array<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %32
+  %33 = builtin "sadd_with_overflow_Int64"(%24, %29, %18) : $(Builtin.Int64, Builtin.Int1) // users: %35, %34
+  %34 = tuple_extract %33, 0                      // users: %41, %40, %37
+  %35 = tuple_extract %33, 1                      // user: %36
+  cond_fail %35, "arithmetic overflow"            // id: %36
+  debug_value %34, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %37
+  %38 = builtin "cmp_eq_Int64"(%31, %14) : $Builtin.Int1 // user: %39
+  cond_br %38, bb5, bb4                           // id: %39
+
+bb4:                                              // Preds: bb3
+  br bb3(%34, %31)                                // id: %40
+
+bb5:                                              // Preds: bb3
+  br bb6(%34)                                     // id: %41
+
+// %42                                            // user: %43
+bb6(%42 : $Builtin.Int64):                        // Preds: bb5 bb2
+  %43 = struct $Int (%42)                         // user: %44
+  return %43                                      // id: %44
+} // end sil function '$s8span_arc11sumArrayIntySiSaySiGF'
+
+// sumSpanInt(_:)
+// Isolation: unspecified
+sil [noinline] @$s8span_arc10sumSpanIntySis0D0VySiGF : $@convention(thin) (@guaranteed Span<Int>) -> Int {
+[%0: noescape **, read v**.c*.v**]
+[global: read,deinit_barrier]
+// %0 "s"                                         // users: %4, %17, %1
+bb0(%0 : $Span<Int>):
+  debug_value %0, let, name "s", argno 1          // id: %1
+  %2 = integer_literal $Builtin.Int64, 0          // users: %22, %15, %11, %21, %21, %6, %8, %10, %3
+  debug_value %2, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %3
+  %4 = struct_extract %0, #Span._count            // user: %5
+  %5 = struct_extract %4, #Int._value             // users: %15, %11, %9, %37, %6
+  %6 = builtin "cmp_slt_Int64"(%5, %2) : $Builtin.Int1 // user: %7
+  cond_fail %6, "Range requires lowerBound <= upperBound" // id: %7
+  debug_value %2, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._elements:op_fragment:#Range.lowerBound:op_fragment:#Int._value // id: %8
+  debug_value %5, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._elements:op_fragment:#Range.upperBound:op_fragment:#Int._value // id: %9
+  debug_value %2, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %10
+  %11 = builtin "cmp_eq_Int64"(%5, %2) : $Builtin.Int1 // user: %12
+  cond_br %11, bb2, bb1                           // id: %12
+
+bb1:                                              // Preds: bb0
+  %13 = integer_literal $Builtin.Int1, -1         // users: %32, %25
+  %14 = integer_literal $Builtin.Int64, 1         // user: %25
+  %15 = builtin "cmp_sge_Int64"(%2, %5) : $Builtin.Int1 // user: %16
+  cond_fail %15, "loop induction variable overflowed" // id: %16
+  %17 = struct_extract %0, #Span._pointer         // user: %18
+  %18 = unchecked_enum_data %17, #Optional.some!enumelt // user: %19
+  %19 = struct_extract %18, #UnsafeRawPointer._rawValue // user: %20
+  %20 = pointer_to_address %19 to $*Int           // user: %29
+  br bb3(%2, %2)                                  // id: %21
+
+bb2:                                              // Preds: bb0
+  br bb6(%2)                                      // id: %22
+
+// %23                                            // user: %32
+// %24                                            // users: %25, %28
+bb3(%23 : $Builtin.Int64, %24 : $Builtin.Int64):  // Preds: bb4 bb1
+  %25 = builtin "sadd_with_overflow_Int64"(%24, %14, %13) : $(Builtin.Int64, Builtin.Int1) // user: %26
+  %26 = tuple_extract %25, 0                      // users: %39, %37, %27
+  debug_value %26, var, name "$i$generator", type $IndexingIterator<Range<Int>>, expr op_fragment:#IndexingIterator._position:op_fragment:#Int._value // id: %27
+  %28 = builtin "truncOrBitCast_Int64_Word"(%24) : $Builtin.Word // user: %29
+  %29 = index_addr %20, %28                       // user: %30
+  %30 = struct_element_addr %29, #Int._value      // user: %31
+  %31 = load %30                                  // user: %32
+  %32 = builtin "sadd_with_overflow_Int64"(%23, %31, %13) : $(Builtin.Int64, Builtin.Int1) // users: %34, %33
+  %33 = tuple_extract %32, 0                      // users: %40, %39, %36
+  %34 = tuple_extract %32, 1                      // user: %35
+  cond_fail %34, "arithmetic overflow"            // id: %35
+  debug_value %33, var, name "acc", type $Int, expr op_fragment:#Int._value // id: %36
+  %37 = builtin "cmp_eq_Int64"(%26, %5) : $Builtin.Int1 // user: %38
+  cond_br %37, bb5, bb4                           // id: %38
+
+bb4:                                              // Preds: bb3
+  br bb3(%33, %26)                                // id: %39
+
+bb5:                                              // Preds: bb3
+  br bb6(%33)                                     // id: %40
+
+// %41                                            // user: %42
+bb6(%41 : $Builtin.Int64):                        // Preds: bb5 bb2
+  %42 = struct $Int (%41)                         // user: %43
+  return %42                                      // id: %43
+} // end sil function '$s8span_arc10sumSpanIntySis0D0VySiGF'
+
+// _ArrayBuffer._isNative.getter
+sil public_external @$ss12_ArrayBufferV9_isNativeSbvg : $@convention(method) <Element> (@guaranteed _ArrayBuffer<Element>) -> Bool {
+[%0: noescape **]
+// %0                                             // user: %16
+bb0(%0 : $_ArrayBuffer<Element>):
+  %1 = metatype $@thick Element.Type              // users: %10, %2
+  %2 = builtin "canBeClass"<Element>(%1) : $Builtin.Int8 // users: %7, %4
+  %3 = integer_literal $Builtin.Int8, 0           // user: %4
+  %4 = builtin "cmp_eq_Int8"(%2, %3) : $Builtin.Int1 // user: %5
+  cond_br %4, bb7, bb1                            // id: %5
+
+bb1:                                              // Preds: bb0
+  %6 = integer_literal $Builtin.Int8, 1           // user: %7
+  %7 = builtin "cmp_eq_Int8"(%2, %6) : $Builtin.Int1 // user: %8
+  cond_br %7, bb5, bb2                            // id: %8
+
+bb2:                                              // Preds: bb1
+  // function_ref _swift_isClassOrObjCExistentialType
+  %9 = function_ref @_swift_isClassOrObjCExistentialType : $@convention(thin) <τ_0_0> (@thick τ_0_0.Type) -> Bool // user: %10
+  %10 = apply %9<Element>(%1) : $@convention(thin) <τ_0_0> (@thick τ_0_0.Type) -> Bool // user: %11
+  %11 = struct_extract %10, #Bool._value          // user: %12
+  cond_br %11, bb4, bb3                           // id: %12
+
+bb3:                                              // Preds: bb2
+  br bb8                                          // id: %13
+
+bb4:                                              // Preds: bb2
+  br bb6                                          // id: %14
+
+bb5:                                              // Preds: bb1
+  br bb6                                          // id: %15
+
+bb6:                                              // Preds: bb5 bb4
+  %16 = struct_extract %0, #_ArrayBuffer._storage // user: %17
+  %17 = struct_extract %16, #_BridgeStorage.rawValue // user: %18
+  %18 = classify_bridge_object %17                // users: %20, %19
+  %19 = tuple_extract %18, 0                      // user: %21
+  %20 = tuple_extract %18, 1                      // user: %21
+  %21 = builtin "or_Int1"(%19, %20) : $Builtin.Int1 // user: %23
+  %22 = integer_literal $Builtin.Int1, -1         // user: %23
+  %23 = builtin "xor_Int1"(%21, %22) : $Builtin.Int1 // user: %24
+  br bb9(%23)                                     // id: %24
+
+bb7:                                              // Preds: bb0
+  br bb8                                          // id: %25
+
+bb8:                                              // Preds: bb7 bb3
+  %26 = integer_literal $Builtin.Int1, -1         // user: %27
+  br bb9(%26)                                     // id: %27
+
+// %28                                            // user: %29
+bb9(%28 : $Builtin.Int1):                         // Preds: bb8 bb6
+  %29 = struct $Bool (%28)                        // user: %30
+  return %29                                      // id: %30
+} // end sil function '$ss12_ArrayBufferV9_isNativeSbvg'
+
+// _CocoaArrayWrapper.endIndex.getter
+sil [releasenone] @$ss18_CocoaArrayWrapperV8endIndexSivg : $@convention(method) (@guaranteed _CocoaArrayWrapper) -> Int
+
+// _ArrayBuffer._native.getter
+sil public_external @$ss12_ArrayBufferV7_natives011_ContiguousaB0VyxGvg : $@convention(method) <Element> (@guaranteed _ArrayBuffer<Element>) -> @owned _ContiguousArrayBuffer<Element> {
+// %0                                             // users: %28, %21, %16
+bb0(%0 : $_ArrayBuffer<Element>):
+  %1 = metatype $@thick Element.Type              // users: %10, %2
+  %2 = builtin "canBeClass"<Element>(%1) : $Builtin.Int8 // users: %7, %4
+  %3 = integer_literal $Builtin.Int8, 0           // user: %4
+  %4 = builtin "cmp_eq_Int8"(%2, %3) : $Builtin.Int1 // user: %5
+  cond_br %4, bb7, bb1                            // id: %5
+
+bb1:                                              // Preds: bb0
+  %6 = integer_literal $Builtin.Int8, 1           // user: %7
+  %7 = builtin "cmp_eq_Int8"(%2, %6) : $Builtin.Int1 // user: %8
+  cond_br %7, bb5, bb2                            // id: %8
+
+bb2:                                              // Preds: bb1
+  // function_ref _swift_isClassOrObjCExistentialType
+  %9 = function_ref @_swift_isClassOrObjCExistentialType : $@convention(thin) <τ_0_0> (@thick τ_0_0.Type) -> Bool // user: %10
+  %10 = apply %9<Element>(%1) : $@convention(thin) <τ_0_0> (@thick τ_0_0.Type) -> Bool // user: %11
+  %11 = struct_extract %10, #Bool._value          // user: %12
+  cond_br %11, bb4, bb3                           // id: %12
+
+bb3:                                              // Preds: bb2
+  br bb8                                          // id: %13
+
+bb4:                                              // Preds: bb2
+  br bb6                                          // id: %14
+
+bb5:                                              // Preds: bb1
+  br bb6                                          // id: %15
+
+bb6:                                              // Preds: bb5 bb4
+  %16 = struct_extract %0, #_ArrayBuffer._storage // user: %17
+  %17 = struct_extract %16, #_BridgeStorage.rawValue // user: %18
+  %18 = bridge_object_to_ref %17 to $__ContiguousArrayStorageBase // user: %19
+  br bb9(%18)                                     // id: %19
+
+bb7:                                              // Preds: bb0
+  br bb8                                          // id: %20
+
+bb8:                                              // Preds: bb7 bb3
+  %21 = struct_extract %0, #_ArrayBuffer._storage // user: %22
+  %22 = struct_extract %21, #_BridgeStorage.rawValue // user: %23
+  %23 = unchecked_ref_cast %22 to $__ContiguousArrayStorageBase // user: %24
+  br bb9(%23)                                     // id: %24
+
+// %25                                            // user: %31
+bb9(%25 : $__ContiguousArrayStorageBase):         // Preds: bb8 bb6
+  %26 = metatype $@thin _ContiguousArrayBuffer<Element>.Type // user: %31
+  // function_ref _ContiguousArrayBuffer.init(_:)
+  %27 = function_ref @$ss22_ContiguousArrayBufferVyAByxGs02__aB11StorageBaseCcfC : $@convention(method) <τ_0_0> (@owned __ContiguousArrayStorageBase, @thin _ContiguousArrayBuffer<τ_0_0>.Type) -> @owned _ContiguousArrayBuffer<τ_0_0> // user: %31
+  %28 = struct_extract %0, #_ArrayBuffer._storage // user: %29
+  %29 = struct_extract %28, #_BridgeStorage.rawValue // user: %30
+  strong_retain %29                               // id: %30
+  %31 = apply %27<Element>(%25, %26) : $@convention(method) <τ_0_0> (@owned __ContiguousArrayStorageBase, @thin _ContiguousArrayBuffer<τ_0_0>.Type) -> @owned _ContiguousArrayBuffer<τ_0_0> // user: %32
+  return %31                                      // id: %32
+} // end sil function '$ss12_ArrayBufferV7_natives011_ContiguousaB0VyxGvg'
+
+// _swift_isClassOrObjCExistentialType
+sil @_swift_isClassOrObjCExistentialType : $@convention(thin) <τ_0_0> (@thick τ_0_0.Type) -> Bool
+
+// _ContiguousArrayBuffer.init(_:)
+sil public_external @$ss22_ContiguousArrayBufferVyAByxGs02__aB11StorageBaseCcfC : $@convention(method) <Element> (@owned __ContiguousArrayStorageBase, @thin _ContiguousArrayBuffer<Element>.Type) -> @owned _ContiguousArrayBuffer<Element> {
+[%0: escape => %r.s0, escape c*.v** => %r.s0.c*.v**]
+// %0                                             // user: %2
+bb0(%0 : $__ContiguousArrayStorageBase, %1 : $@thin _ContiguousArrayBuffer<Element>.Type):
+  %2 = struct $_ContiguousArrayBuffer<Element> (%0) // user: %3
+  return %2                                       // id: %3
+} // end sil function '$ss22_ContiguousArrayBufferVyAByxGs02__aB11StorageBaseCcfC'
+
+// specialized _ArrayBuffer._getElementSlowPath(_:)
+sil [available 14.0] [noinline] @$ss12_ArrayBufferV19_getElementSlowPathyyXlSiFyXl_Ts5 : $@convention(method) (Int, @guaranteed _ArrayBuffer<AnyObject>) -> @owned AnyObject {
+[%1: noescape! v**, escape! v**.c*.v** => %r.v**]
+} // end sil function '$ss12_ArrayBufferV19_getElementSlowPathyyXlSiFyXl_Ts5'
+
+// _ArrayBuffer._getElementSlowPath(_:)
+sil public_external [noinline] [_specialize exported: true, kind: full, available: 14.0, where  @_noMetadata Element : _Class] @$ss12_ArrayBufferV19_getElementSlowPathyyXlSiF : $@convention(method) <Element> (Int, @guaranteed _ArrayBuffer<Element>) -> @owned AnyObject {
+[%1: noescape! v**, escape! v**.c*.v** => %r.v**]
+// %0                                             // users: %90, %9
+// %1                                             // users: %7, %107, %110, %3, %88
+bb0(%0 : $Int, %1 : $_ArrayBuffer<Element>):
+  // function_ref _ArrayBuffer._isNative.getter
+  %2 = function_ref @$ss12_ArrayBufferV9_isNativeSbvg : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> Bool // user: %3
+  %3 = apply %2<Element>(%1) : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> Bool // user: %4
+  %4 = struct_extract %3, #Bool._value            // user: %5
+  cond_br %4, bb4, bb1                            // id: %5
+
+bb1:                                              // Preds: bb0
+  // function_ref specialized _ArrayBuffer._nonNative.getter
+  %6 = function_ref @$ss12_ArrayBufferV10_nonNatives06_CocoaA7WrapperVvgTf4n_g : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> _CocoaArrayWrapper // user: %7
+  %7 = apply %6<Element>(%1) : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> _CocoaArrayWrapper // user: %9
+  // function_ref _CocoaArrayWrapper.subscript.getter
+  %8 = function_ref @$ss18_CocoaArrayWrapperVyyXlSicig : $@convention(method) (Int, @guaranteed _CocoaArrayWrapper) -> @owned AnyObject // user: %9
+  %9 = apply %8(%0, %7) : $@convention(method) (Int, @guaranteed _CocoaArrayWrapper) -> @owned AnyObject // users: %13, %11, %86, %71
+  %10 = alloc_stack $AnyObject                    // users: %11, %85, %16, %14
+  store %9 to %10                                 // id: %11
+  %12 = alloc_stack $Element                      // users: %84, %83, %15, %14
+  strong_retain %9                                // id: %13
+  checked_cast_addr_br take_always AnyObject in %10 to Element in %12, bb3, bb2 // id: %14
+
+bb2:                                              // Preds: bb1
+  dealloc_stack %12                               // id: %15
+  dealloc_stack %10                               // id: %16
+  %17 = string_literal utf8 "Fatal error"         // user: %19
+  %18 = integer_literal $Builtin.Word, 11         // user: %21
+  %19 = builtin "ptrtoint_Word"(%17) : $Builtin.Word // user: %21
+  %20 = integer_literal $Builtin.Int8, 2          // user: %21
+  %21 = struct $StaticString (%19, %18, %20)      // user: %81
+  %22 = alloc_stack $String                       // users: %77, %38, %75, %70, %61, %55
+  %23 = integer_literal $Builtin.Int64, 85        // user: %24
+  %24 = struct $Int (%23)                         // user: %34
+  %25 = alloc_stack [var_decl] $_StringGuts       // users: %36, %35, %34, %32
+  %26 = integer_literal $Builtin.Int64, 0         // user: %27
+  %27 = struct $UInt64 (%26)                      // user: %30
+  %28 = integer_literal $Builtin.Int64, -2305843009213693952 // user: %29
+  %29 = value_to_bridge_object %28                // user: %30
+  %30 = struct $_StringObject (%27, %29)          // user: %31
+  %31 = struct $_StringGuts (%30)                 // user: %32
+  store %31 to %25                                // id: %32
+  // function_ref _StringGuts.grow(_:)
+  %33 = function_ref @$ss11_StringGutsV4growyySiF : $@convention(method) (Int, @inout _StringGuts) -> () // user: %34
+  %34 = apply %33(%24, %25) : $@convention(method) (Int, @inout _StringGuts) -> ()
+  %35 = load %25                                  // user: %37
+  dealloc_stack %25                               // id: %36
+  %37 = struct $String (%35)                      // user: %38
+  store %37 to %22                                // id: %38
+  %39 = string_literal utf8 "NSArray element failed to match the Swift Array Element type\nExpected " // user: %43
+  %40 = integer_literal $Builtin.Int1, 0          // users: %58, %46
+  %41 = integer_literal $Builtin.Int64, -3458764513820540858 // user: %42
+  %42 = struct $UInt64 (%41)                      // user: %51
+  %43 = builtin "ptrtoint_Word"(%39) : $Builtin.Word // user: %44
+  %44 = builtin "zextOrBitCast_Word_Int64"(%43) : $Builtin.Int64 // user: %46
+  %45 = integer_literal $Builtin.Int64, 32        // user: %46
+  %46 = builtin "usub_with_overflow_Int64"(%44, %45, %40) : $(Builtin.Int64, Builtin.Int1) // user: %47
+  %47 = tuple_extract %46, 0                      // user: %49
+  %48 = integer_literal $Builtin.Int64, -9223372036854775808 // user: %49
+  %49 = builtin "stringObjectOr_Int64"(%47, %48) : $Builtin.Int64 // user: %50
+  %50 = value_to_bridge_object %49                // user: %51
+  %51 = struct $_StringObject (%42, %50)          // user: %52
+  %52 = struct $_StringGuts (%51)                 // user: %53
+  %53 = struct $String (%52)                      // user: %55
+  // function_ref String.append(_:)
+  %54 = function_ref @$sSS6appendyySSF : $@convention(method) (@guaranteed String, @inout String) -> () // users: %75, %70, %61, %55
+  %55 = apply %54(%53, %22) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  %56 = metatype $@thick Element.Type             // user: %57
+  %57 = init_existential_metatype %56, $@thick any Any.Type // user: %60
+  %58 = struct $Bool (%40)                        // users: %74, %60
+  // function_ref _typeName(_:qualified:)
+  %59 = function_ref @$ss9_typeName_9qualifiedSSypXp_SbtF : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %74, %60
+  %60 = apply %59(%57, %58) : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %62, %61
+  %61 = apply %54(%60, %22) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  release_value %60                               // id: %62
+  %63 = integer_literal $Builtin.Int64, 8462094514431287840 // user: %64
+  %64 = struct $UInt64 (%63)                      // user: %67
+  %65 = integer_literal $Builtin.Int64, -1513209474794363794 // user: %66
+  %66 = value_to_bridge_object %65                // user: %67
+  %67 = struct $_StringObject (%64, %66)          // user: %68
+  %68 = struct $_StringGuts (%67)                 // user: %69
+  %69 = struct $String (%68)                      // user: %70
+  %70 = apply %54(%69, %22) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  %71 = existential_metatype $@thick any AnyObject.Type, %9 // user: %72
+  %72 = open_existential_metatype %71 to $@thick (@opened("E21CC0A8-7930-11F1-8800-EED3BDD0A08E", AnyObject) Self).Type // user: %73
+  %73 = init_existential_metatype %72, $@thick any Any.Type // user: %74
+  %74 = apply %59(%73, %58) : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %76, %75
+  %75 = apply %54(%74, %22) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  release_value %74                               // id: %76
+  %77 = load %22                                  // user: %81
+  %78 = integer_literal $Builtin.Int32, 0         // user: %79
+  %79 = struct $UInt32 (%78)                      // user: %81
+  // function_ref _assertionFailure(_:_:flags:)
+  %80 = function_ref @$ss17_assertionFailure__5flagss5NeverOs12StaticStringV_SSs6UInt32VtF : $@convention(thin) (StaticString, @guaranteed String, UInt32) -> Never // user: %81
+  %81 = apply %80(%21, %77, %79) : $@convention(thin) (StaticString, @guaranteed String, UInt32) -> Never
+  unreachable                                     // id: %82
+
+bb3:                                              // Preds: bb1
+  destroy_addr %12                                // id: %83
+  dealloc_stack %12                               // id: %84
+  dealloc_stack %10                               // id: %85
+  br bb7(%9)                                      // id: %86
+
+bb4:                                              // Preds: bb0
+  // function_ref _ArrayBuffer._native.getter
+  %87 = function_ref @$ss12_ArrayBufferV7_natives011_ContiguousaB0VyxGvg : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> @owned _ContiguousArrayBuffer<τ_0_0> // user: %88
+  %88 = apply %87<Element>(%1) : $@convention(method) <τ_0_0> (@guaranteed _ArrayBuffer<τ_0_0>) -> @owned _ContiguousArrayBuffer<τ_0_0> // users: %99, %93
+  %89 = integer_literal $Builtin.Int64, 0         // users: %137, %91
+  %90 = struct_extract %0, #Int._value            // users: %115, %101, %91
+  %91 = builtin "cmp_slt_Int64"(%90, %89) : $Builtin.Int1 // user: %92
+  cond_fail %91, "Index out of range"             // id: %92
+  %93 = struct_extract %88, #_ContiguousArrayBuffer._storage // user: %94
+  %94 = ref_element_addr [immutable] %93, #__ContiguousArrayStorageBase.countAndCapacity // user: %95
+  %95 = struct_element_addr %94, #_ArrayBody._storage // user: %96
+  %96 = struct_element_addr %95, #_SwiftArrayBodyStorage.count // user: %97
+  %97 = struct_element_addr %96, #Int._value      // user: %98
+  %98 = load %97                                  // user: %100
+  release_value %88                               // id: %99
+  %100 = builtin "assumeNonNegative_Int64"(%98) : $Builtin.Int64 // user: %101
+  %101 = builtin "cmp_slt_Int64"(%90, %100) : $Builtin.Int1 // user: %103
+  %102 = integer_literal $Builtin.Int1, -1        // user: %103
+  %103 = builtin "xor_Int1"(%101, %102) : $Builtin.Int1 // user: %104
+  cond_fail %103, "Index out of range"            // id: %104
+  %105 = metatype $@thick (any AnyObject).Type    // user: %110
+  // function_ref _ArrayBuffer.cast<A>(toBufferOf:)
+  %106 = function_ref @$ss12_ArrayBufferV4cast02toB2OfAByqd__Gqd__m_tlF : $@convention(method) <τ_0_0><τ_1_0> (@thick τ_1_0.Type, @owned _ArrayBuffer<τ_0_0>) -> @owned _ArrayBuffer<τ_1_0> // user: %110
+  %107 = struct_extract %1, #_ArrayBuffer._storage // user: %108
+  %108 = struct_extract %107, #_BridgeStorage.rawValue // user: %109
+  strong_retain %108                              // id: %109
+  %110 = apply %106<Element, AnyObject>(%105, %1) : $@convention(method) <τ_0_0><τ_1_0> (@thick τ_1_0.Type, @owned _ArrayBuffer<τ_0_0>) -> @owned _ArrayBuffer<τ_1_0> // users: %119, %111
+  %111 = struct_extract %110, #_ArrayBuffer._storage // user: %112
+  %112 = struct_extract %111, #_BridgeStorage.rawValue // user: %113
+  %113 = bridge_object_to_ref %112 to $__ContiguousArrayStorageBase // user: %114
+  %114 = ref_tail_addr [immutable] %113, $AnyObject // user: %116
+  %115 = builtin "truncOrBitCast_Int64_Word"(%90) : $Builtin.Word // user: %116
+  %116 = index_addr [stack_protection] %114, %115 // user: %117
+  %117 = load %116                                // users: %123, %121, %181, %195, %118
+  strong_retain %117                              // id: %118
+  release_value %110                              // id: %119
+  %120 = alloc_stack $AnyObject                   // users: %121, %194, %128, %124
+  store %117 to %120                              // id: %121
+  %122 = alloc_stack $Element                     // users: %193, %192, %127, %124
+  strong_retain %117                              // id: %123
+  checked_cast_addr_br take_always AnyObject in %120 to Element in %122, bb6, bb5 // id: %124
+
+bb5:                                              // Preds: bb4
+  %125 = integer_literal $Builtin.Int8, 2         // user: %132
+  %126 = integer_literal $Builtin.Int32, 0        // user: %188
+  dealloc_stack %122                              // id: %127
+  dealloc_stack %120                              // id: %128
+  %129 = string_literal utf8 "Fatal error"        // user: %131
+  %130 = integer_literal $Builtin.Word, 11        // user: %132
+  %131 = builtin "ptrtoint_Word"(%129) : $Builtin.Word // user: %132
+  %132 = struct $StaticString (%131, %130, %125)  // user: %190
+  %133 = alloc_stack $String                      // users: %187, %148, %185, %180, %171, %165
+  %134 = integer_literal $Builtin.Int64, 82       // user: %135
+  %135 = struct $Int (%134)                       // user: %144
+  %136 = alloc_stack [var_decl] $_StringGuts      // users: %146, %145, %144, %142
+  %137 = struct $UInt64 (%89)                     // user: %140
+  %138 = integer_literal $Builtin.Int64, -2305843009213693952 // user: %139
+  %139 = value_to_bridge_object %138              // user: %140
+  %140 = struct $_StringObject (%137, %139)       // user: %141
+  %141 = struct $_StringGuts (%140)               // user: %142
+  store %141 to %136                              // id: %142
+  // function_ref _StringGuts.grow(_:)
+  %143 = function_ref @$ss11_StringGutsV4growyySiF : $@convention(method) (Int, @inout _StringGuts) -> () // user: %144
+  %144 = apply %143(%135, %136) : $@convention(method) (Int, @inout _StringGuts) -> ()
+  %145 = load %136                                // user: %147
+  dealloc_stack %136                              // id: %146
+  %147 = struct $String (%145)                    // user: %148
+  store %147 to %133                              // id: %148
+  %149 = string_literal utf8 "Down-casted Array element failed to match the target type\nExpected " // user: %153
+  %150 = integer_literal $Builtin.Int1, 0         // users: %168, %156
+  %151 = integer_literal $Builtin.Int64, -3458764513820540861 // user: %152
+  %152 = struct $UInt64 (%151)                    // user: %161
+  %153 = builtin "ptrtoint_Word"(%149) : $Builtin.Word // user: %154
+  %154 = builtin "zextOrBitCast_Word_Int64"(%153) : $Builtin.Int64 // user: %156
+  %155 = integer_literal $Builtin.Int64, 32       // user: %156
+  %156 = builtin "usub_with_overflow_Int64"(%154, %155, %150) : $(Builtin.Int64, Builtin.Int1) // user: %157
+  %157 = tuple_extract %156, 0                    // user: %159
+  %158 = integer_literal $Builtin.Int64, -9223372036854775808 // user: %159
+  %159 = builtin "stringObjectOr_Int64"(%157, %158) : $Builtin.Int64 // user: %160
+  %160 = value_to_bridge_object %159              // user: %161
+  %161 = struct $_StringObject (%152, %160)       // user: %162
+  %162 = struct $_StringGuts (%161)               // user: %163
+  %163 = struct $String (%162)                    // user: %165
+  // function_ref String.append(_:)
+  %164 = function_ref @$sSS6appendyySSF : $@convention(method) (@guaranteed String, @inout String) -> () // users: %185, %180, %171, %165
+  %165 = apply %164(%163, %133) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  %166 = metatype $@thick Element.Type            // user: %167
+  %167 = init_existential_metatype %166, $@thick any Any.Type // user: %170
+  %168 = struct $Bool (%150)                      // users: %184, %170
+  // function_ref _typeName(_:qualified:)
+  %169 = function_ref @$ss9_typeName_9qualifiedSSypXp_SbtF : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %184, %170
+  %170 = apply %169(%167, %168) : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %172, %171
+  %171 = apply %164(%170, %133) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  release_value %170                              // id: %172
+  %173 = integer_literal $Builtin.Int64, 8462094514431287840 // user: %174
+  %174 = struct $UInt64 (%173)                    // user: %177
+  %175 = integer_literal $Builtin.Int64, -1513209474794363794 // user: %176
+  %176 = value_to_bridge_object %175              // user: %177
+  %177 = struct $_StringObject (%174, %176)       // user: %178
+  %178 = struct $_StringGuts (%177)               // user: %179
+  %179 = struct $String (%178)                    // user: %180
+  %180 = apply %164(%179, %133) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  %181 = existential_metatype $@thick any AnyObject.Type, %117 // user: %182
+  %182 = open_existential_metatype %181 to $@thick (@opened("E21CC3E6-7930-11F1-8800-EED3BDD0A08E", AnyObject) Self).Type // user: %183
+  %183 = init_existential_metatype %182, $@thick any Any.Type // user: %184
+  %184 = apply %169(%183, %168) : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String // users: %186, %185
+  %185 = apply %164(%184, %133) : $@convention(method) (@guaranteed String, @inout String) -> ()
+  release_value %184                              // id: %186
+  %187 = load %133                                // user: %190
+  %188 = struct $UInt32 (%126)                    // user: %190
+  // function_ref _assertionFailure(_:_:flags:)
+  %189 = function_ref @$ss17_assertionFailure__5flagss5NeverOs12StaticStringV_SSs6UInt32VtF : $@convention(thin) (StaticString, @guaranteed String, UInt32) -> Never // user: %190
+  %190 = apply %189(%132, %187, %188) : $@convention(thin) (StaticString, @guaranteed String, UInt32) -> Never
+  unreachable                                     // id: %191
+
+bb6:                                              // Preds: bb4
+  destroy_addr %122                               // id: %192
+  dealloc_stack %122                              // id: %193
+  dealloc_stack %120                              // id: %194
+  br bb7(%117)                                    // id: %195
+
+// %196                                           // user: %197
+bb7(%196 : $AnyObject):                           // Preds: bb6 bb3
+  return %196                                     // id: %197
+} // end sil function '$ss12_ArrayBufferV19_getElementSlowPathyyXlSiF'
+
+// _CocoaArrayWrapper.subscript.getter
+sil [releasenone] @$ss18_CocoaArrayWrapperVyyXlSicig : $@convention(method) (Int, @guaranteed _CocoaArrayWrapper) -> @owned AnyObject
+
+// String.append(_:)
+sil [_semantics "string.append"] @$sSS6appendyySSF : $@convention(method) (@guaranteed String, @inout String) -> ()
+
+// _typeName(_:qualified:)
+sil [_semantics "typeName"] @$ss9_typeName_9qualifiedSSypXp_SbtF : $@convention(thin) (@thick any Any.Type, Bool) -> @owned String
+
+// _assertionFailure(_:_:flags:)
+sil [noinline] [_semantics "programtermination_point"] @$ss17_assertionFailure__5flagss5NeverOs12StaticStringV_SSs6UInt32VtF : $@convention(thin) (StaticString, @guaranteed String, UInt32) -> Never
+
+// _ArrayBuffer.cast<A>(toBufferOf:)
+sil public_external @$ss12_ArrayBufferV4cast02toB2OfAByqd__Gqd__m_tlF : $@convention(method) <Element><U> (@thick U.Type, @owned _ArrayBuffer<Element>) -> @owned _ArrayBuffer<U> {
+[%1: escape v** => %r.s0.v**, escape v**.c*.v** => %r.s0.v**.c*.v**]
+// %1                                             // user: %3
+bb0(%0 : $@thick U.Type, %1 : $_ArrayBuffer<Element>):
+  %2 = metatype $@thin _ArrayBuffer<U>.Type       // user: %5
+  %3 = struct_extract %1, #_ArrayBuffer._storage  // user: %5
+  // function_ref _ArrayBuffer.init(storage:)
+  %4 = function_ref @$ss12_ArrayBufferV7storageAByxGs14_BridgeStorageVys012__ContiguousaE4BaseCG_tcfC : $@convention(method) <τ_0_0> (@owned _BridgeStorage<__ContiguousArrayStorageBase>, @thin _ArrayBuffer<τ_0_0>.Type) -> @owned _ArrayBuffer<τ_0_0> // user: %5
+  %5 = apply %4<U>(%3, %2) : $@convention(method) <τ_0_0> (@owned _BridgeStorage<__ContiguousArrayStorageBase>, @thin _ArrayBuffer<τ_0_0>.Type) -> @owned _ArrayBuffer<τ_0_0> // user: %6
+  return %5                                       // id: %6
+} // end sil function '$ss12_ArrayBufferV4cast02toB2OfAByqd__Gqd__m_tlF'
+
+// _StringGuts.grow(_:)
+sil @$ss11_StringGutsV4growyySiF : $@convention(method) (Int, @inout _StringGuts) -> ()
+
+// _ArrayBuffer.init(storage:)
+sil public_external @$ss12_ArrayBufferV7storageAByxGs14_BridgeStorageVys012__ContiguousaE4BaseCG_tcfC : $@convention(method) <Element> (@owned _BridgeStorage<__ContiguousArrayStorageBase>, @thin _ArrayBuffer<Element>.Type) -> @owned _ArrayBuffer<Element> {
+[%0: escape v** => %r.s0.v**, escape v**.c*.v** => %r.s0.v**.c*.v**]
+// %0                                             // user: %2
+bb0(%0 : $_BridgeStorage<__ContiguousArrayStorageBase>, %1 : $@thin _ArrayBuffer<Element>.Type):
+  %2 = struct $_ArrayBuffer<Element> (%0)         // user: %3
+  return %2                                       // id: %3
+} // end sil function '$ss12_ArrayBufferV7storageAByxGs14_BridgeStorageVys012__ContiguousaE4BaseCG_tcfC'
+
+// specialized _ArrayBuffer._nonNative.getter
+sil shared @$ss12_ArrayBufferV10_nonNatives06_CocoaA7WrapperVvgTf4n_g : $@convention(method) <Element> (@guaranteed _ArrayBuffer<Element>) -> _CocoaArrayWrapper {
+[%0: escape v** => %r.s0.v**, escape v**.c*.v** => %r.s0.v**.c*.v**]
+[global: ]
+// %0                                             // user: %1
+bb0(%0 : $_ArrayBuffer<Element>):
+  %1 = struct_extract %0, #_ArrayBuffer._storage  // user: %2
+  %2 = struct_extract %1, #_BridgeStorage.rawValue // user: %3
+  %3 = bridge_object_to_ref %2 to $AnyObject      // user: %4
+  %4 = struct $_CocoaArrayWrapper (%3)            // user: %5
+  return %4                                       // id: %5
+} // end sil function '$ss12_ArrayBufferV10_nonNatives06_CocoaA7WrapperVvgTf4n_g'
+
+sil_vtable Box {
+  #Box.init!allocator: (Box.Type) -> (Int) -> Box : @$s8span_arc3BoxCyACSicfC	// Box.__allocating_init(_:)
+  #Box.deinit!deallocator: @$s8span_arc3BoxCfD	// Box.__deallocating_deinit
+}
+
+sil_property #Box.v ()
+
+
+// Mappings from '#fileID' to '#filePath':
+//   'span_arc/span_arc.swift' => 'span_arc.swift'
+
+

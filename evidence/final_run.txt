@@ -1,0 +1,39 @@
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+1.1 Array(local) create [4]      4.852      6.408      9.979
+1.1 Array(escaping) create [4]      4.075      4.413      4.978
+1.1 InlineArray create [4]      4.063      4.333      4.886
+
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+1.2 Array<Int> sum (read)      4.452      4.596      5.542
+1.2 InlineArray<Int> sum (read)      4.077      4.506      5.356
+1.2 Array<Int> fill (write)     49.885     57.433     70.042
+1.2 InlineArray<Int> fill (write)      4.452      5.108      8.929
+
+MemoryLayout<WithArray>.size  = 8 bytes  (stride 8)
+MemoryLayout<WithInline>.size = 16 bytes  (stride 16)
+MemoryLayout<[Float]>.size    = 8 bytes
+MemoryLayout<InlineArray<4,Float>>.size = 16 bytes
+
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+1.3 copy WithArray (COW retain)     40.739     43.130    115.782
+1.3 copy WithInline (value)      4.104      4.345      5.000
+
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+2.1 sum [Node] (Array, class elem)     75.150     80.625     99.083
+2.1 sum Span<Node> (class elem)     74.950     80.950    100.233
+
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+2.2 Span<Int> sum      3.792      4.225      4.917
+2.2 UnsafeBufferPointer sum      4.200      4.817      6.575
+2.2 Array<Int> sum (baseline)      4.008      4.475      5.550
+
+benchmark p50 ns/op p90 p99
+----------------------------------------------------------------------------
+2.3 Array invert +COW (shared storage)    124.775    131.142    145.617
+2.3 MutableSpan invert (in-place)    112.900    121.292    142.150
+
