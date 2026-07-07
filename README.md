@@ -1,4 +1,4 @@
-# swift62-memory-bench
+# swift6.2-memory-bench
 
 Воспроизводимые замеры к статье «Swift 6.2 против вашего оптимизатора: `InlineArray`, `Span` и строгая memory safety».
 
